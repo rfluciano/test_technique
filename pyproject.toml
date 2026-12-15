@@ -1,0 +1,31 @@
+[project]
+name = "test-technique"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13.7"
+dependencies = [
+    "chromadb>=1.5.9",
+    "fastapi>=0.168.1",
+    "httpx>=0.29.0",
+    "mcp[cli]>=2.3.0",
+    "ollama>=0.6.5",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.0",
+    "python-dotenv>=1.2.4",
+    "sentence-transformers>=6.3.0",
+    "streamlit>=1.68.0",
+    "uvicorn[standard]>=0.57.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[project.scripts]
+knowledge-agent = "knowledge_agent.main:main"
+
+[tool.uv]
+package = true
