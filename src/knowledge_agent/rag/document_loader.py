@@ -7,7 +7,7 @@ from pypdf import PdfReader
 
 @dataclass
 class LoadedPage:
-    """Represents an extracted PDF page."""
+    """Représente une page extraite d'un fichier PDF."""
 
     content: str
     source: str
@@ -16,10 +16,10 @@ class LoadedPage:
 
 def load_pdf(file_path: str | Path) -> list[LoadedPage]:
     """
-    Extract text from a PDF file, page by page.
+    Extrait le texte d'un fichier PDF, page par page.
 
-    Returns:
-        A list of LoadedPage objects containing the extracted text.
+    Renvoie :
+        Une liste d'objets LoadedPage contenant le texte extrait.
     """
 
     path = Path(file_path)
