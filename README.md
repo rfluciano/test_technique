@@ -23,6 +23,8 @@ que les outils employés.
   utilisés.
 - Interface locale Streamlit avec historique de conversation et détails de
   traçabilité.
+- Évaluation CLI et page Streamlit pour 10 scénarios RAG, MCP, hybrides et
+  d'abstention.
 - Tests unitaires et tests du parcours MCP local.
 
 ### Points restant à améliorer
@@ -38,8 +40,8 @@ que les outils employés.
 - La protection contre l'injection de prompt repose actuellement sur des
   consignes au modèle ; elle n'est pas une protection complète et n'a pas encore
   de campagne de tests dédiée.
-- L'API FastAPI et un script d'évaluation de 8 à 10 scénarios ne sont pas encore
-  implémentés. Ils ne sont pas nécessaires au parcours CLI ou Streamlit actuel.
+- L'API FastAPI n'est pas encore implémentée ; elle n'est pas nécessaire au
+  parcours CLI ou Streamlit actuel.
 
 ## Architecture
 
@@ -128,7 +130,7 @@ l'environnement et `uv.lock` fixe les versions résolues. Versions ci-dessous :
 | `uvicorn[standard]` | 0.57.0 | Serveur ASGI prévu avec FastAPI, pas encore utilisé. |
 | `httpx` | 0.29.0 | Dépendance déclarée, pas utilisée directement par le code actuel. |
 | `pydantic-settings` | 2.16.4 | Dépendance déclarée pour une configuration typée future. |
-| `streamlit` | 1.68.0 | Interface locale de chat et affichage des traces RAG/MCP. |
+| `streamlit` | 1.68.0 | Interface de chat, d'évaluation et d'affichage des traces RAG/MCP. |
 
 SQLite (`sqlite3`), `asyncio`, `argparse` et les autres modules standards utilisés
 par le projet font partie de Python et ne nécessitent pas d'installation séparée.
@@ -180,10 +182,15 @@ Poser ensuite une question :
 uv run knowledge-agent ask "Quelle est la politique de congés ?"
 uv run knowledge-agent ask "Quels clients travaillent dans le secteur Agriculture ?"
 uv run knowledge-agent ask "D'après la règle de remboursement, combien représentent 15 % de 200 000 ?"
+uv run knowledge-agent evaluate
 ```
 
 La réponse affiche la stratégie et les outils utilisés. Une réponse RAG
 comprend également ses sources documentaires.
+
+La commande `evaluate` exécute les 10 scénarios déclarés dans
+`evaluation/scenarios.json`, compare les faits attendus, la stratégie, les
+outils et les pages sources, puis renvoie un code d'échec si un scénario échoue.
 
 ### Interface web locale
 
@@ -195,8 +202,10 @@ uv run streamlit run frontend/web.py
 
 Elle conserve l'historique dans la session du navigateur et affiche, pour
 chaque réponse, la stratégie choisie, les outils MCP/RAG utilisés et les pages
-sources. Ollama doit être démarré avant utilisation ; le serveur MCP est lancé
-automatiquement par l'agent.
+sources. La page `evaluation` du menu permet aussi de lancer les scénarios et
+de consulter le score, les réponses et le détail des contrôles. Ollama doit
+être démarré avant utilisation ; le serveur MCP est lancé automatiquement par
+l'agent.
 
 Le corpus d'exemple fourni est
 `corpus/raw/manuel_interne_entreprise_test_rag.pdf`. Il contient des données
@@ -231,9 +240,9 @@ les citations et la limite de boucles d'appels.
 - Continuer à évaluer et ajuster le seuil de distance et l'abstention avec
   des questions hors corpus et des faits proches mais non documentés.
 - Ajouter un OCR pour les PDF constitués d'images.
-- Évaluer automatiquement des scénarios RAG, MCP, hybrides et sans réponse.
+- Enrichir les scénarios d'évaluation à partir des résultats observés.
 - Renforcer et tester les défenses contre les injections de prompt provenant
   des documents ou des résultats d'outils.
-- Ajouter, si le temps le permet, une API FastAPI et une interface Streamlit.
+- Ajouter, si le temps le permet, une API FastAPI.
 - Remplacer les données SQLite fictives par une base réelle uniquement avec une
   configuration et des droits d'accès adaptés.

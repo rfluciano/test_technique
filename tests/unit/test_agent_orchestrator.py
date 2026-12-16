@@ -126,6 +126,12 @@ def test_orchestrator_routes_mcp_calls_using_discovered_tools():
         "search_clients",
         "search_documents",
     }
+    rag_tool = next(
+        tool
+        for tool in offered_tools
+        if tool["function"]["name"] == "search_documents"
+    )
+    assert set(rag_tool["function"]["parameters"]["properties"]) == {"query"}
 
 
 def test_orchestrator_uses_rag_and_adds_citations():
@@ -158,7 +164,13 @@ def test_orchestrator_uses_rag_and_adds_citations():
     assert result.sources[0].page == 4
     assert result.answer.endswith("Sources : rh.pdf, p. 4")
     assert rag_pipeline.queries == [
-        ("Délai de demande de congés", 5)
+        (
+            (
+                "Quel est le délai pour demander un congé ? "
+                "Délai de demande de congés"
+            ),
+            5,
+        )
     ]
     rag_tool_result = ollama_client.calls[1]["messages"][-1]["content"]
     assert json.loads(rag_tool_result)["passages"][0]["source"] == "rh.pdf"
@@ -202,6 +214,15 @@ def test_orchestrator_combines_rag_and_mcp():
     assert result.tools_used == ("search_documents", "calculate")
     assert result.sources[0].document == "rh.pdf"
     assert len(mcp_client.calls) == 1
+    assert rag_pipeline.queries == [
+        (
+            (
+                "Quel est le taux et combien font 15 % de 200 000 ? "
+                "Taux de remboursement"
+            ),
+            5,
+        )
+    ]
 
 
 def test_orchestrator_returns_none_strategy_without_tool_calls():
