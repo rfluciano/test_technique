@@ -11,6 +11,8 @@ from knowledge_agent.rag.embeddings import EmbeddingService
 from knowledge_agent.rag.text_chunker import chunk_pages
 from knowledge_agent.rag.vector_store import VectorStore
 
+MAX_COSINE_DISTANCE = 0.6
+
 
 class RAGPipeline:
     """Orchestre les différentes étapes du pipeline RAG."""
@@ -69,7 +71,7 @@ class RAGPipeline:
         query: str,
         top_k: int = 5,
     ) -> dict:
-        """Recherche les passages les plus pertinents pour une question."""
+        """Recherche les passages pertinents et écarte les résultats trop éloignés."""
 
         if not query.strip():
             raise ValueError("query cannot be empty.")
@@ -79,10 +81,48 @@ class RAGPipeline:
 
         query_embedding = self.embedding_service.encode([query])[0]
 
-        return self.vector_store.search(
+        results = self.vector_store.search(
             query_embedding=query_embedding,
             top_k=top_k,
         )
+        distances = results.get("distances")
+
+        if not distances or not distances[0]:
+            return results
+
+        relevant_indexes = [
+            index
+            for index, distance in enumerate(distances[0])
+            if distance <= MAX_COSINE_DISTANCE
+        ]
+
+        if len(relevant_indexes) == len(distances[0]):
+            return results
+
+        results["ids"][0] = [
+            results["ids"][0][index]
+            for index in relevant_indexes
+        ]
+        distances[0] = [
+            distances[0][index]
+            for index in relevant_indexes
+        ]
+
+        documents = results.get("documents")
+        if documents is not None and documents[0] is not None:
+            documents[0] = [
+                documents[0][index]
+                for index in relevant_indexes
+            ]
+
+        metadatas = results.get("metadatas")
+        if metadatas is not None and metadatas[0] is not None:
+            metadatas[0] = [
+                metadatas[0][index]
+                for index in relevant_indexes
+            ]
+
+        return results
 
     def answer(
         self,

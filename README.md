@@ -25,10 +25,13 @@ que les outils employés.
 
 ### Points restant à améliorer
 
-- L'abstention est demandée au modèle quand aucun passage n'est fourni, mais la
-  recherche vectorielle renvoie les passages les plus proches même s'ils sont
-  peu pertinents. Un seuil de pertinence et une évaluation plus poussée des
-  questions sans réponse restent à ajouter.
+- Un filtre écarte les passages dont la distance cosinus dépasse 0,6 et le
+  modèle doit vérifier que les sources répondent directement à la question.
+  Ce seuil ne suffit toutefois pas à distinguer deux faits proches : par
+  exemple, un préavis pour demander un congé ne donne pas sa durée annuelle.
+  Une évaluation plus poussée des questions sans réponse reste nécessaire.
+  Cette valeur est empirique et doit être réévaluée si le corpus ou le modèle
+  d'embeddings change.
 - Les PDF scannés ne sont pas traités par OCR.
 - La protection contre l'injection de prompt repose actuellement sur des
   consignes au modèle ; elle n'est pas une protection complète et n'a pas encore
@@ -72,14 +75,15 @@ les citations à la réponse.
   un modèle multilingue adapté aux questions et documents en français.
   Les vecteurs sont normalisés avant stockage.
 - **Stockage et recherche :** ChromaDB persistant dans `storage/chroma`, avec
-  une distance cosinus et les cinq passages les plus proches par défaut.
+  une distance cosinus, les cinq passages les plus proches par défaut et un
+  filtre qui écarte ceux dont la distance dépasse 0,6.
 - **Citations :** le nom du document et la page sont conservés comme
   métadonnées ; les références finales sont ajoutées par le code plutôt que
   laissées à l'invention du modèle.
 
 Le découpage par caractères est simple et prévisible, mais ne respecte pas
-toujours les frontières sémantiques. La recherche ne possède pas encore de
-seuil qui écarte les passages trop éloignés de la question.
+toujours les frontières sémantiques. Le seuil réduit les rapprochements très
+éloignés ; il ne constitue pas une preuve qu'un passage contient la réponse.
 
 ### MCP et orchestration
 
