@@ -214,8 +214,8 @@ les citations et la limite de boucles d'appels.
 
 ## Limites et pistes d'amélioration
 
-- Ajouter un seuil de pertinence du retrieval et tester systématiquement les
-  questions hors corpus avant de conclure à une abstention fiable.
+- Continuer à évaluer et ajuster le seuil de distance et l'abstention avec
+  des questions hors corpus et des faits proches mais non documentés.
 - Ajouter un OCR pour les PDF constitués d'images.
 - Évaluer automatiquement des scénarios RAG, MCP, hybrides et sans réponse.
 - Renforcer et tester les défenses contre les injections de prompt provenant
