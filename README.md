@@ -69,3 +69,27 @@ Au démarrage, le serveur crée une base SQLite contenant des données clients
 fictives. Elle expose les outils `list_clients` et `search_clients` pour
 consulter ces données, en plus de la calculatrice. Le fichier SQLite est généré
 localement et ignoré par Git ; aucune donnée d'entreprise réelle n'est incluse.
+
+Le client MCP de l'application peut découvrir et appeler les outils du serveur.
+Il lance le serveur automatiquement pendant la session :
+
+```python
+import asyncio
+
+from knowledge_agent.mcp_client.client import MCPClient
+
+
+async def main():
+    async with MCPClient() as client:
+        tools = await client.list_tools()
+        print([tool.name for tool in tools])
+
+        result = await client.call_tool(
+            "calculate",
+            {"a": 12, "b": 5, "operation": "multiply"},
+        )
+        print(result.content[0].text)
+
+
+asyncio.run(main())
+```
