@@ -42,15 +42,18 @@ Indexer les PDF du corpus :
 uv run knowledge-agent index
 ```
 
-Poser une question sur les documents indexés :
+Poser une question à l'agent. Il choisit le RAG, un outil MCP ou les deux,
+puis affiche la stratégie retenue :
 
 ```powershell
 uv run knowledge-agent ask "Quelle est la politique de congés ?"
+uv run knowledge-agent ask "Quels clients travaillent dans le secteur Agriculture ?"
+uv run knowledge-agent ask "Quel est le taux de remboursement et combien font 15 % de 200 000 ?"
 ```
 
 La première indexation ou recherche peut télécharger le modèle d'embeddings. La
-commande `ask` nécessite également qu'Ollama fonctionne et que le modèle défini
-dans `.env` soit disponible.
+commande `ask` nécessite qu'Ollama fonctionne, que le modèle défini dans `.env`
+soit disponible et que le serveur MCP local puisse démarrer.
 
 ## Serveur MCP
 
