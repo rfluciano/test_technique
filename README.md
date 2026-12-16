@@ -21,6 +21,8 @@ que les outils employés.
   l'agent.
 - Routage RAG, MCP ou hybride avec affichage de la stratégie et des outils
   utilisés.
+- Interface locale Streamlit avec historique de conversation et détails de
+  traçabilité.
 - Tests unitaires et tests du parcours MCP local.
 
 ### Points restant à améliorer
@@ -36,9 +38,8 @@ que les outils employés.
 - La protection contre l'injection de prompt repose actuellement sur des
   consignes au modèle ; elle n'est pas une protection complète et n'a pas encore
   de campagne de tests dédiée.
-- L'API FastAPI, l'interface Streamlit et un script d'évaluation de 8 à 10
-  scénarios ne sont pas encore implémentés. Ils ne sont pas nécessaires au
-  parcours CLI actuel.
+- L'API FastAPI et un script d'évaluation de 8 à 10 scénarios ne sont pas encore
+  implémentés. Ils ne sont pas nécessaires au parcours CLI ou Streamlit actuel.
 
 ## Architecture
 
@@ -127,7 +128,7 @@ l'environnement et `uv.lock` fixe les versions résolues. Versions ci-dessous :
 | `uvicorn[standard]` | 0.57.0 | Serveur ASGI prévu avec FastAPI, pas encore utilisé. |
 | `httpx` | 0.29.0 | Dépendance déclarée, pas utilisée directement par le code actuel. |
 | `pydantic-settings` | 2.16.4 | Dépendance déclarée pour une configuration typée future. |
-| `streamlit` | 1.68.0 | Dépendance déclarée pour une interface prévue, pas encore utilisée. |
+| `streamlit` | 1.68.0 | Interface locale de chat et affichage des traces RAG/MCP. |
 
 SQLite (`sqlite3`), `asyncio`, `argparse` et les autres modules standards utilisés
 par le projet font partie de Python et ne nécessitent pas d'installation séparée.
@@ -183,6 +184,19 @@ uv run knowledge-agent ask "D'après la règle de remboursement, combien représ
 
 La réponse affiche la stratégie et les outils utilisés. Une réponse RAG
 comprend également ses sources documentaires.
+
+### Interface web locale
+
+Lancer l'interface Streamlit depuis la racine du dépôt :
+
+```powershell
+uv run streamlit run frontend/web.py
+```
+
+Elle conserve l'historique dans la session du navigateur et affiche, pour
+chaque réponse, la stratégie choisie, les outils MCP/RAG utilisés et les pages
+sources. Ollama doit être démarré avant utilisation ; le serveur MCP est lancé
+automatiquement par l'agent.
 
 Le corpus d'exemple fourni est
 `corpus/raw/manuel_interne_entreprise_test_rag.pdf`. Il contient des données
