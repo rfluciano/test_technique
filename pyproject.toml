@@ -1,7 +1,7 @@
 [project]
 name = "test-technique"
 version = "0.1.0"
-description = "Add your description here"
+description = "Assistant local combinant RAG et outils MCP"
 readme = "README.md"
 requires-python = ">=3.13.7"
 dependencies = [
@@ -29,3 +29,7 @@ knowledge-agent = "knowledge_agent.main:main"
 
 [tool.uv]
 package = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

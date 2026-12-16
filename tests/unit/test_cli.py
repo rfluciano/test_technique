@@ -1,4 +1,5 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import knowledge_agent.main as cli
 
@@ -64,21 +65,28 @@ def test_answer_question_stops_if_ollama_is_unavailable(monkeypatch):
         raise AssertionError("Le pipeline ne doit pas démarrer.")
 
     monkeypatch.setattr(cli, "check_ollama", lambda: False)
-    monkeypatch.setattr(cli, "RAGPipeline", fail_pipeline)
+    monkeypatch.setattr(cli, "AgentOrchestrator", fail_pipeline)
 
     assert cli.answer_question("Question de test") == 1
 
 
 def test_main_joins_question_words_and_prints_answer(monkeypatch, capsys):
-    class FakePipeline:
-        def answer(self, question):
+    class FakeOrchestrator:
+        async def ask(self, question):
             assert question == "Question de test"
-            return "Réponse de test."
+            return SimpleNamespace(
+                answer="Réponse de test.",
+                strategy="mcp",
+                tools_used=("search_clients",),
+            )
 
     monkeypatch.setattr(cli, "check_ollama", lambda: True)
-    monkeypatch.setattr(cli, "RAGPipeline", FakePipeline)
+    monkeypatch.setattr(cli, "AgentOrchestrator", FakeOrchestrator)
 
     result = cli.main(["ask", "Question", "de", "test"])
 
     assert result == 0
-    assert "Réponse de test." in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "Réponse de test." in output
+    assert "Stratégie utilisée : mcp" in output
+    assert "Outils utilisés : search_clients" in output

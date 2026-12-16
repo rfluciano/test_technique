@@ -1,8 +1,10 @@
 import argparse
+import asyncio
 import json
 from urllib.error import URLError
 from urllib.request import urlopen
 
+from knowledge_agent.agent.orchestrator import AgentOrchestrator
 from knowledge_agent.config import CORPUS_DIR, OLLAMA_BASE_URL, OLLAMA_MODEL
 from knowledge_agent.rag.pipeline import RAGPipeline
 
@@ -11,7 +13,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
     """Crée l'analyseur des commandes disponibles."""
 
     parser = argparse.ArgumentParser(
-        description="Assistant documentaire fondé sur un corpus de PDF."
+        description="Assistant combinant recherche documentaire et outils MCP."
     )
     commands = parser.add_subparsers(dest="command")
 
@@ -26,7 +28,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
 
     ask_parser = commands.add_parser(
         "ask",
-        help="Pose une question sur les documents indexés.",
+        help="Pose une question à l'agent, qui choisit les capacités adaptées.",
     )
     ask_parser.add_argument(
         "question",
@@ -101,13 +103,16 @@ def index_corpus() -> int:
 
 
 def answer_question(question: str) -> int:
-    """Recherche une réponse dans le corpus et l'affiche."""
+    """Répond à une question avec le RAG et les outils MCP disponibles."""
 
     if not check_ollama():
         return 1
 
-    pipeline = RAGPipeline()
-    print(pipeline.answer(question))
+    response = asyncio.run(AgentOrchestrator().ask(question))
+    print(response.answer)
+    print(f"Stratégie utilisée : {response.strategy}")
+    tools = ", ".join(response.tools_used) if response.tools_used else "aucun"
+    print(f"Outils utilisés : {tools}")
     return 0
 
 
