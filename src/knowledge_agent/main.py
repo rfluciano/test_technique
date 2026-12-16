@@ -1,8 +1,40 @@
+import argparse
 import json
 from urllib.error import URLError
 from urllib.request import urlopen
 
-from knowledge_agent.config import OLLAMA_BASE_URL, OLLAMA_MODEL
+from knowledge_agent.config import CORPUS_DIR, OLLAMA_BASE_URL, OLLAMA_MODEL
+from knowledge_agent.rag.pipeline import RAGPipeline
+
+
+def create_argument_parser() -> argparse.ArgumentParser:
+    """Crée l'analyseur des commandes disponibles."""
+
+    parser = argparse.ArgumentParser(
+        description="Assistant documentaire fondé sur un corpus de PDF."
+    )
+    commands = parser.add_subparsers(dest="command")
+
+    commands.add_parser(
+        "check",
+        help="Vérifie la connexion à Ollama et la disponibilité du modèle.",
+    )
+    commands.add_parser(
+        "index",
+        help="Indexe les fichiers PDF placés dans le corpus.",
+    )
+
+    ask_parser = commands.add_parser(
+        "ask",
+        help="Pose une question sur les documents indexés.",
+    )
+    ask_parser.add_argument(
+        "question",
+        nargs="+",
+        help="Question à poser à l'assistant.",
+    )
+
+    return parser
 
 
 def check_ollama() -> bool:
@@ -36,10 +68,67 @@ def check_ollama() -> bool:
         return False
 
 
-def main() -> None:
+def index_corpus() -> int:
+    """Indexe les fichiers PDF présents dans le dossier du corpus."""
+
+    if not CORPUS_DIR.is_dir():
+        print(f"Le dossier du corpus n'existe pas : {CORPUS_DIR}")
+        return 1
+
+    pdf_files = sorted(
+        (
+            path
+            for path in CORPUS_DIR.iterdir()
+            if path.is_file() and path.suffix.lower() == ".pdf"
+        ),
+        key=lambda path: path.name.casefold(),
+    )
+
+    if not pdf_files:
+        print(
+            f"Aucun fichier PDF trouvé dans {CORPUS_DIR}. "
+            "Ajoute des PDF dans ce dossier puis relance la commande."
+        )
+        return 1
+
+    pipeline = RAGPipeline()
+
+    for pdf_file in pdf_files:
+        indexed_count = pipeline.index_pdf(pdf_file)
+        print(f"{pdf_file.name} : {indexed_count} segment(s) indexé(s).")
+
+    return 0
+
+
+def answer_question(question: str) -> int:
+    """Recherche une réponse dans le corpus et l'affiche."""
+
+    if not check_ollama():
+        return 1
+
+    pipeline = RAGPipeline()
+    print(pipeline.answer(question))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Exécute la commande demandée et renvoie son code de sortie."""
+
+    args = create_argument_parser().parse_args(argv)
     print("=== Knowledge & Action Agent ===")
-    check_ollama()
+
+    if args.command is None or args.command == "check":
+        return 0 if check_ollama() else 1
+
+    if args.command == "index":
+        return index_corpus()
+
+    if args.command == "ask":
+        question = " ".join(args.question)
+        return answer_question(question)
+
+    return 2
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
