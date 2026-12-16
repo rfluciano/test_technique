@@ -1,9 +1,21 @@
 
 import pytest
 
+from knowledge_agent.rag.answer_generator import NO_ANSWER_MESSAGE
 from knowledge_agent.rag.document_loader import LoadedPage
 from knowledge_agent.rag.pipeline import RAGPipeline
 from knowledge_agent.rag.vector_store import VectorStore
+
+
+class FakeAnswerGenerator:
+    """Remplace le modèle de réponse pendant les tests."""
+
+    def generate(self, question, passages):
+        self.question = question
+        self.passages = passages
+        if not passages:
+            return NO_ANSWER_MESSAGE
+        return "Réponse de test."
 
 
 class FakeEmbeddingService:
@@ -19,6 +31,7 @@ class FakeEmbeddingService:
 @pytest.fixture
 def pipeline(tmp_path):
     embedding_service = FakeEmbeddingService()
+    answer_generator = FakeAnswerGenerator()
 
     vector_store = VectorStore(
         persist_directory=str(tmp_path / "chroma")
@@ -27,6 +40,7 @@ def pipeline(tmp_path):
     return RAGPipeline(
         embedding_service=embedding_service,
         vector_store=vector_store,
+        answer_generator=answer_generator,
     )
 
 
@@ -91,3 +105,31 @@ def test_search_rejects_empty_query(pipeline):
 def test_search_rejects_invalid_top_k(pipeline):
     with pytest.raises(ValueError):
         pipeline.search("Python", top_k=0)
+
+
+def test_answer_passes_retrieved_passages_to_generator(pipeline, monkeypatch):
+    monkeypatch.setattr(
+        "knowledge_agent.rag.pipeline.load_pdf",
+        lambda file_path: [
+            LoadedPage(
+                content="Python est un langage de programmation.",
+                source="python.pdf",
+                page_number=2,
+            )
+        ],
+    )
+    pipeline.index_pdf("python.pdf")
+
+    answer = pipeline.answer("Qu'est-ce que Python ?")
+
+    assert answer == "Réponse de test."
+    assert pipeline.answer_generator.question == "Qu'est-ce que Python ?"
+    assert pipeline.answer_generator.passages[0].text.startswith("Python")
+    assert pipeline.answer_generator.passages[0].source == "python.pdf"
+    assert pipeline.answer_generator.passages[0].page_number == 2
+
+
+def test_answer_abstains_when_no_passage_is_found(pipeline):
+    answer = pipeline.answer("Question sans résultat")
+
+    assert answer == "Je ne trouve pas la réponse dans les documents fournis."
