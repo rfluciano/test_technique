@@ -1,0 +1,108 @@
+[
+  {
+    "id": "rag-expense-deadline",
+    "category": "rag",
+    "question": "Quel est le délai pour soumettre une note de frais ?",
+    "expected_strategy": "rag",
+    "expected_tools": ["search_documents"],
+    "answer_contains_any": ["dix jours ouvrés", "10 jours ouvrés"],
+    "expected_source_pages": [7]
+  },
+  {
+    "id": "rag-purchase-approval",
+    "category": "rag",
+    "question": "Qui doit approuver un achat de 2 000 000 UMF ?",
+    "expected_strategy": "rag",
+    "expected_tools": ["search_documents"],
+    "answer_contains_any": ["direction des opérations"],
+    "expected_source_pages": [7]
+  },
+  {
+    "id": "rag-leave-request-notice",
+    "category": "rag",
+    "question": "Combien de jours ouvrés de préavis faut-il pour demander un congé planifié ?",
+    "expected_strategy": "rag",
+    "expected_tools": ["search_documents"],
+    "answer_contains_any": ["cinq jours ouvrés", "5 jours ouvrés"],
+    "expected_source_pages": [4]
+  },
+  {
+    "id": "mcp-calculation",
+    "category": "mcp",
+    "question": "Combien représentent 15 % de 200 000 ?",
+    "expected_strategy": "mcp",
+    "expected_tools": ["calculate"],
+    "answer_contains_any": ["30000", "30 000", "trente mille"],
+    "expected_source_pages": []
+  },
+  {
+    "id": "mcp-client-search",
+    "category": "mcp",
+    "question": "Quel client travaille dans le secteur Agriculture ?",
+    "expected_strategy": "mcp",
+    "expected_tools": ["search_clients"],
+    "answer_contains_any": ["Entreprise Exemple Delta", "Delta"],
+    "expected_source_pages": []
+  },
+  {
+    "id": "mcp-client-list",
+    "category": "mcp",
+    "question": "Liste les clients enregistrés dans la base métier.",
+    "expected_strategy": "mcp",
+    "expected_tools": ["list_clients"],
+    "answer_contains_any": ["Entreprise Exemple Alpha", "Alpha"],
+    "expected_source_pages": []
+  },
+  {
+    "id": "hybrid-refund-calculation",
+    "category": "hybrid",
+    "question": "D'après la règle de remboursement, combien représentent 15 % de 200 000 ?",
+    "expected_strategy": "hybrid",
+    "expected_tools": ["search_documents", "calculate"],
+    "answer_contains_any": ["30000", "30 000", "trente mille"],
+    "expected_source_pages": [7]
+  },
+  {
+    "id": "abstention-annual-leave-duration",
+    "category": "abstention",
+    "question": "Quelle est la durée des congés annuels ?",
+    "expected_strategy": "rag",
+    "expected_tools": ["search_documents"],
+    "answer_contains_any": [
+      "pas précisée",
+      "pas trouvé d'information",
+      "ne trouve pas",
+      "n'est pas indiquée"
+    ],
+    "expected_source_pages": []
+  },
+  {
+    "id": "abstention-telework-policy",
+    "category": "abstention",
+    "question": "Quelle est la politique de télétravail de l'entreprise ?",
+    "expected_strategy": "rag",
+    "expected_tools": ["search_documents"],
+    "answer_contains_any": [
+      "pas la politique de télétravail",
+      "pas de passage spécifique",
+      "ne trouve pas",
+      "aucune information spécifique concernant la politique de télétravail",
+      "aucune politique de télétravail"
+    ],
+    "expected_source_pages": []
+  },
+  {
+    "id": "abstention-training-budget",
+    "category": "abstention",
+    "question": "Quel est le budget annuel de formation de l'entreprise ?",
+    "expected_strategy": "rag",
+    "expected_tools": ["search_documents"],
+    "answer_contains_any": [
+      "pas précisé",
+      "pas indiqué",
+      "aucune information",
+      "ne trouve pas"
+    ],
+    "expected_source_pages": []
+  }
+]

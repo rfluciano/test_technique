@@ -90,3 +90,38 @@ def test_main_joins_question_words_and_prints_answer(monkeypatch, capsys):
     assert "Réponse de test." in output
     assert "Stratégie utilisée : mcp" in output
     assert "Outils utilisés : search_clients" in output
+
+
+def test_evaluate_agent_reports_failure_when_scenarios_fail(
+    monkeypatch,
+    capsys,
+):
+    async def fake_run_evaluation():
+        return SimpleNamespace(failed_count=1)
+
+    monkeypatch.setattr(cli, "check_ollama", lambda: True)
+    monkeypatch.setattr(
+        cli,
+        "run_evaluation",
+        lambda: fake_run_evaluation(),
+    )
+    monkeypatch.setattr(
+        cli,
+        "format_evaluation_report",
+        lambda report: "Score global : 9/10",
+    )
+
+    result = cli.main(["evaluate"])
+
+    assert result == 1
+    assert "Score global : 9/10" in capsys.readouterr().out
+
+
+def test_evaluate_agent_stops_when_ollama_is_unavailable(monkeypatch):
+    def fail_evaluation():
+        raise AssertionError("L'évaluation ne doit pas démarrer.")
+
+    monkeypatch.setattr(cli, "check_ollama", lambda: False)
+    monkeypatch.setattr(cli, "run_evaluation", fail_evaluation)
+
+    assert cli.main(["evaluate"]) == 1

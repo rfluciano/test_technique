@@ -6,6 +6,10 @@ from urllib.request import urlopen
 
 from knowledge_agent.agent.orchestrator import AgentOrchestrator
 from knowledge_agent.config import CORPUS_DIR, OLLAMA_BASE_URL, OLLAMA_MODEL
+from knowledge_agent.evaluation import (
+    format_evaluation_report,
+    run_evaluation,
+)
 from knowledge_agent.rag.pipeline import RAGPipeline
 
 
@@ -24,6 +28,10 @@ def create_argument_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "index",
         help="Indexe les fichiers PDF placés dans le corpus.",
+    )
+    commands.add_parser(
+        "evaluate",
+        help="Évalue les stratégies RAG, MCP et hybrides sur des scénarios.",
     )
 
     ask_parser = commands.add_parser(
@@ -116,6 +124,17 @@ def answer_question(question: str) -> int:
     return 0
 
 
+def evaluate_agent() -> int:
+    """Exécute les scénarios d'évaluation et affiche le rapport."""
+
+    if not check_ollama():
+        return 1
+
+    report = asyncio.run(run_evaluation())
+    print(format_evaluation_report(report))
+    return 0 if report.failed_count == 0 else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     """Exécute la commande demandée et renvoie son code de sortie."""
 
@@ -127,6 +146,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "index":
         return index_corpus()
+
+    if args.command == "evaluate":
+        return evaluate_agent()
 
     if args.command == "ask":
         question = " ".join(args.question)

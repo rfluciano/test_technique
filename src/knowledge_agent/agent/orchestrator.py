@@ -57,12 +57,6 @@ RAG_TOOL_DEFINITION: dict[str, object] = {
                     "type": "string",
                     "description": "Question ou sujet à rechercher dans les documents.",
                 },
-                "top_k": {
-                    "type": "integer",
-                    "description": "Nombre de passages à retourner, entre 1 et 5.",
-                    "minimum": 1,
-                    "maximum": 5,
-                },
             },
             "required": ["query"],
         },
@@ -190,6 +184,7 @@ class AgentOrchestrator:
                         tools_used.append(tool_name)
                         result, found_sources = await asyncio.to_thread(
                             self._search_documents,
+                            original_question=question.strip(),
                             **arguments,
                         )
                         for source in found_sources:
@@ -220,12 +215,13 @@ class AgentOrchestrator:
     def _search_documents(
         self,
         query: str,
-        top_k: int = 5,
+        original_question: str,
     ) -> tuple[str, list[SourceReference]]:
         if self._rag_pipeline is None:
             self._rag_pipeline = RAGPipeline()
 
-        results = self._rag_pipeline.search(query, top_k=top_k)
+        search_query = f"{original_question} {query}"
+        results = self._rag_pipeline.search(search_query, top_k=5)
         documents = results.get("documents") or []
         metadatas = results.get("metadatas") or []
 
