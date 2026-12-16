@@ -64,3 +64,8 @@ uv run python -m mcp_server.server
 Le serveur attend alors les messages d'un client MCP sur son entrée standard.
 Cette commande seule n'ouvre pas une interface de conversation ; elle sera
 utilisée par le client MCP de l'agent.
+
+Au démarrage, le serveur crée une base SQLite contenant des données clients
+fictives. Elle expose les outils `list_clients` et `search_clients` pour
+consulter ces données, en plus de la calculatrice. Le fichier SQLite est généré
+localement et ignoré par Git ; aucune donnée d'entreprise réelle n'est incluse.

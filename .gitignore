@@ -14,14 +14,15 @@ venv/
 
 !.env.example
 
-# Generated data
+# Données générées
 storage/chroma/
+mcp_server/data/*.sqlite*
 *.log
 
 # IDE
 .vscode/
 .idea/
 
-# OS
+# Système
 .DS_Store
 Thumbs.db
