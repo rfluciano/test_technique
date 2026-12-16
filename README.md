@@ -51,3 +51,16 @@ uv run knowledge-agent ask "Quelle est la politique de congés ?"
 La première indexation ou recherche peut télécharger le modèle d'embeddings. La
 commande `ask` nécessite également qu'Ollama fonctionne et que le modèle défini
 dans `.env` soit disponible.
+
+## Serveur MCP
+
+Le serveur MCP peut être démarré indépendamment avec le transport standard
+entrée-sortie :
+
+```powershell
+uv run python -m mcp_server.server
+```
+
+Le serveur attend alors les messages d'un client MCP sur son entrée standard.
+Cette commande seule n'ouvre pas une interface de conversation ; elle sera
+utilisée par le client MCP de l'agent.
